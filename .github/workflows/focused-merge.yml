@@ -72,7 +72,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: willed-au/.github
-          ref: a775c57dfb10a8f52752e6473a8520b2147faa3f
+          ref: 832725611a4624be2fd70a46584a5b3146a2ae44
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -94,7 +94,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: willed-au/.github
-          ref: a775c57dfb10a8f52752e6473a8520b2147faa3f
+          ref: 832725611a4624be2fd70a46584a5b3146a2ae44
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -106,7 +106,7 @@ jobs:
         run: node .github/actions/merge-control/run.cjs plan
         env:
           GH_TOKEN: ${{ github.token }}
-          CONTROL_a775c57dfb10a8f52752e6473a8520b2147faa3f: a775c57dfb10a8f52752e6473a8520b2147faa3f
+          CONTROL_SOURCE_SHA: 832725611a4624be2fd70a46584a5b3146a2ae44
           CANDIDATE_MERGE_SHA: ${{ github.sha }}
           CI_NEEDS: ${{ toJSON(needs) }}
       - name: Preserve merge evidence
@@ -134,7 +134,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: willed-au/.github
-          ref: a775c57dfb10a8f52752e6473a8520b2147faa3f
+          ref: 832725611a4624be2fd70a46584a5b3146a2ae44
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -146,7 +146,7 @@ jobs:
         run: node .github/actions/merge-control/run.cjs accept
         env:
           GH_TOKEN: ${{ github.token }}
-          CONTROL_a775c57dfb10a8f52752e6473a8520b2147faa3f: a775c57dfb10a8f52752e6473a8520b2147faa3f
+          CONTROL_SOURCE_SHA: 832725611a4624be2fd70a46584a5b3146a2ae44
           CANDIDATE_MERGE_SHA: ${{ github.sha }}
           CI_NEEDS: ${{ toJSON(needs) }}
       - name: Preserve merge evidence
