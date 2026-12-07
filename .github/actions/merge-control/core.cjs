@@ -111,7 +111,7 @@ function createControl(policy) {
   function validateAcceptance(approvals, candidate, run, attempt, classification) {
     const prefix = acceptanceText(candidate, run, attempt)
     if (!Array.isArray(approvals)) throw new Error('Missing owner acceptance')
-    const matching = approvals.filter(a => a.state === 'approved' && a.user?.type === 'User' && OWNERS[String(a.user.id)] === a.user.login && a.environments?.some(e => e.name === 'software-merge-acceptance') && typeof a.comment === 'string' && (a.comment.startsWith(prefix + ' ') || a.comment.startsWith(prefix + '\n')) && a.comment.slice(prefix.length).trim().length >= 20)
+    const matching = approvals.filter(a => a.state === 'approved' && a.user?.type === 'User' && OWNERS[String(a.user.id)] === a.user.login && a.environments?.some(e => e.name === 'software-merge-acceptance') && typeof a.comment === 'string' && (a.comment.startsWith(prefix + ' ') || a.comment.startsWith(prefix + '\n') || a.comment.startsWith(prefix + '\r\n')) && a.comment.slice(prefix.length).trim().length >= 20)
     if (matching.length !== 1) throw new Error('One current named-owner acceptance with evidence and limitations is required')
     const assessment = policy.ordinaryPaths ? risk.validateAssessment(matching[0].comment, classification) : undefined
     return { id: matching[0].user.id, login: matching[0].user.login, statement: matching[0].comment, ...(assessment ? { assessment } : {}) }
