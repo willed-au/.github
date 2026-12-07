@@ -1,0 +1,15 @@
+{
+  "repository": "willed-au/.github",
+  "repositoryId": 974636795,
+  "ownerTeamId": 21028971,
+  "branches": [
+    "main"
+  ],
+  "ordinaryComponents": {},
+  "jobs": {
+    "main": [
+      "control-tests",
+      "secret-scan"
+    ]
+  }
+}

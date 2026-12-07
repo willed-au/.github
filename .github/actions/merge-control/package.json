@@ -1,0 +1,15 @@
+{
+  "name": "@willed/merge-control",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.cjs"
+  },
+  "dependencies": {
+    "@vue/compiler-sfc": "3.5.44",
+    "@astrojs/compiler": "4.0.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
