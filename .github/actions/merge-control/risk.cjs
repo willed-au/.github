@@ -1,7 +1,7 @@
 // Protected policy supplies broad ordinary areas; the owner assesses the actual
 // effect. These deterministic checks are a sensitive floor, not semantic proof.
 const CONTROL_PATH = /(?:^|\/)(?:\.github|\.agents|\.codex|\.cursor|\.husky|node_modules|vendor)(?:\/|$)|(?:^|\/)(?:AGENTS|CLAUDE|CODEOWNERS|SECURITY|SPEC)\.?(?:md)?$|(?:^|\/)(?:package(?:-lock)?\.json|[^/]*\.lock|[^/]*config\.[^/]+|Dockerfile|Makefile|\.env[^/]*)$/i
-const SENSITIVE_NAME = /(?:auth(?:entication|orization)?|permission|access.?control|security|login|sign.?in|register|password|credential|secret|token|session|checkout|payment|pricing|price|billing|stripe|xero|refund|remittance|discount|subscription|consent|tracking|analytics|gtm|cookie|privacy|terms|legal|probate|power.?of.?attorney|letters.?of.?administration|document|contract|delet|export|sharing|migration|webhook|saniti[sz]|encrypt|audit|compliance|retention|incident|backup|deploy|release|rollout|cutover|firestore|supabase|database|storage|mutation|validation|lead.?form|contact.?form|form.?submission|customer.?data)/i
+const SENSITIVE_NAME = /(?:\bauth(?:entication|orization|orisation)?\b|mfa|step.?up|permission|access.?control|security|login|sign.?in|register|password|credential|secret|token|session|checkout|payment|pricing|price|billing|stripe|xero|refund|remittance|discount|subscription|consent|tracking|analytics|gtm|cookie|privacy|terms|legal|probate|power.?of.?attorney|letters.?of.?administration|document|contract|delet|export|sharing|migration|webhook|saniti[sz]|encrypt|audit|compliance|retention|incident|backup|deploy|release|rollout|cutover|firestore|supabase|database|storage|mutation|validation|lead.?form|contact.?form|form.?submission|customer.?data)/i
 const TEXT = /\.(?:astro|vue|[cm]?[jt]sx?|css|scss|sass|less|html|md|mdx|txt|json|ya?ml|svg|py|go)$/i
 const IMAGE = /\.(?:png|jpe?g|gif|webp|avif|ico)$/i
 const EFFECT = /\b(?:fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|document\.cookie|sendBeacon|postMessage|innerHTML|outerHTML|eval|Function|process\.env|import\.meta\.env|supabase|firebase|stripe|gtag|dataLayer|dangerouslySetInnerHTML|v-html|set:html|setDoc|updateDoc|deleteDoc|addDoc|writeBatch|httpsCallable|executeQuery|execFile|child_process)\b|\b(?:INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM)\b|\.(?:insert|upsert|delete|remove|update|setCustomUserClaims|signIn|signOut)\s*\(|\b(?:payment|price|billing|consent|permission|privacy|terms|legal|auth|password|customer|personal.data)\b|(?:\$|AUD\s*)\d|https?:\/\//i
@@ -26,7 +26,7 @@ function classify(policy, files) {
   const reasons = []
   for (const f of files) {
     if (!f || typeof f.path !== 'string' || /[\0\r\n\\]/.test(f.path) || f.path.startsWith('/') || f.path.split('/').some(x => !x || x === '.' || x === '..')) throw new Error('Invalid changed path')
-    const sensitive = CONTROL_PATH.test(f.path) || SENSITIVE_NAME.test(f.path) || policy.sensitivePaths.some(pattern => matches(f.path, pattern))
+    const sensitive = CONTROL_PATH.test(f.path) || SENSITIVE_NAME.test(f.path.replace(/([a-z])([A-Z])/g, '$1-$2')) || policy.sensitivePaths.some(pattern => matches(f.path, pattern))
     const readable = TEXT.test(f.path) && [f.before, f.after].every(s => s == null || (typeof s === 'string' && s.length <= 1024 * 1024 && !s.includes('\0')))
     const image = IMAGE.test(f.path) && /(?:^|\/)(?:assets|public|images|img)\//.test(f.path)
     const effect = readable && !/\.(?:md|txt|json|ya?ml)$/i.test(f.path) && changedLines(f.before, f.after).some(line => EFFECT.test(line))

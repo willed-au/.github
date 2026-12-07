@@ -8,6 +8,7 @@ test('ordinary route covers presentation, interactions, copy, helpers, docs and 
     file('src/components/Header.astro', '<nav class="px-2">Home</nav>', '<nav aria-label="Main navigation" class="px-4">Home</nav>'),
     file('src/components/Accordion.vue', 'const open = ref(false)', 'const open = ref(true)'),
     file('src/pages/404.astro', '<h1>Oops</h1>', '<h1>We could not find that page</h1>'),
+    file('src/pages/authors/index.astro', '<h1>Our authors</h1>', '<h1>Meet our authors</h1>'),
     file('src/lib/formatDuration.ts', 'return `${seconds}s`', 'return `${Math.round(seconds)} seconds`'),
     file('src/styles/layout.css', 'gap: 4px', 'gap: 8px'),
     file('docs/getting-started.md', 'Read the overview.', 'Read https://example.test/getting-started.'),
@@ -17,7 +18,7 @@ test('ordinary route covers presentation, interactions, copy, helpers, docs and 
   for (const f of samples) assert.equal(risk.classify(policy, [f]).lane, 'ordinary', f.path)
 })
 test('sensitive, mixed, control, unsupported and unknown changes cannot enter ordinary lane', () => {
-  const paths = ['.github/workflows/ci.yml', '.github/actions/merge-control/risk.cjs', 'src/stores/ui.ts', 'src/pages/api/health.ts', 'src/components/Checkout.vue', 'src/components/CookieBanner.astro', 'src/lib/price.ts', 'src/pages/privacy-policy/index.astro', 'docs/security.md', 'AGENTS.md', 'package.json', 'infra/main.tf', 'src/new.bin']
+  const paths = ['.github/workflows/ci.yml', '.github/actions/merge-control/risk.cjs', 'src/stores/ui.ts', 'src/pages/api/health.ts', 'src/components/Checkout.vue', 'src/components/Mfa.vue', 'src/components/StepUpModal.vue', 'src/lib/authGuard.ts', 'src/components/CookieBanner.astro', 'src/lib/price.ts', 'src/pages/privacy-policy/index.astro', 'docs/security.md', 'AGENTS.md', 'package.json', 'infra/main.tf', 'src/new.bin']
   const ordinary = file('src/pages/404.astro', 'Old heading', 'New heading')
   for (const path of paths) assert.equal(risk.classify(policy, [ordinary, file(path, 'before', 'after')]).lane, 'review-required', path)
   for (const after of ['fetch("https://example.test")', 'await records.update(input)', '<div set:html={input} />', 'const price = 10']) assert.equal(risk.classify(policy, [file('src/lib/display.ts', 'old display', after)]).lane, 'review-required')
