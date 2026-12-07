@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node --test test/*.test.cjs"
+    "test": "node --test test/*.check.cjs"
   },
   "dependencies": {
     "@vue/compiler-sfc": "3.5.44",
