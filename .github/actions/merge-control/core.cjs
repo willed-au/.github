@@ -1,3 +1,4 @@
+const risk = require('./risk.cjs')
 const { parse: parseVue } = require('@vue/compiler-sfc')
 const { createHash } = require('node:crypto')
 const { isDeepStrictEqual } = require('node:util')
@@ -45,6 +46,7 @@ async function fingerprint(source, parser) {
 function createControl(policy) {
   if (!policy || !/^willed-au\/[A-Za-z0-9_.-]+$/.test(policy.repository) || !Number.isSafeInteger(policy.repositoryId) || !Array.isArray(policy.branches) || !policy.branches.length) throw new Error('Invalid independently protected repository policy')
   async function classify(files) {
+    if (policy.ordinaryPaths) return risk.classify(policy, files)
     if (!Array.isArray(files) || !files.length) throw new Error('Complete nonempty change list required')
     const reasons = []
     for (const f of files) {
@@ -89,13 +91,13 @@ function createControl(policy) {
     return { required: true, reviewId: approval.id, reviewer: approval.user.login, reviewerId: approval.user.id, commit: approval.commit_id }
   }
   function validateNativeReview(rules, files, pr, classification) {
-    const exemptions = Object.keys(policy.ordinaryComponents || {}).sort()
+    const exemptions = policy.ordinaryPaths || Object.keys(policy.ordinaryComponents || {}).sort()
     const patterns = ['**', ...exemptions.map(path => '!' + path)]
-    if (!Array.isArray(rules) || !rules.some(rule => rule.type === 'pull_request' && rule.parameters?.dismiss_stale_reviews_on_push === true && rule.parameters.required_reviewers?.some(r => r.minimum_approvals >= 1 && r.reviewer?.id === policy.ownerTeamId && r.reviewer?.type === 'Team' && isDeepStrictEqual(r.file_patterns, patterns))))
+    if (!Array.isArray(rules) || !rules.some(rule => rule.type === 'pull_request' && rule.parameters?.dismiss_stale_reviews_on_push === true && rule.parameters.required_reviewers?.some(r => r.minimum_approvals >= 1 && r.reviewer?.id === policy.ownerTeamId && r.reviewer?.type === 'Team' && (isDeepStrictEqual(r.file_patterns, patterns) || (policy.ordinaryPaths && r.file_patterns?.[0] === '**' && r.file_patterns.slice(1).every(p => p.startsWith('!') && exemptions.some(e => risk.matches(p.slice(1), e))))))))
       throw new Error('Required native team review or stale dismissal is missing')
     const markerPath = `.github/merge-review-required/${pr}.json`
     const marker = files.find(file => file.path === markerPath)
-    if (classification.lane === 'review-required' && files.every(file => exemptions.includes(file.path)))
+    if (classification.lane === 'review-required' && files.every(file => policy.ordinaryPaths ? risk.exempt(policy, file.path) : exemptions.includes(file.path)))
       throw new Error(`Add ${markerPath} so GitHub enforces live non-author review for this functional change`)
     if (marker) {
       if (!['A', 'M'].includes(marker.status)) throw new Error('Review marker must be a regular added or modified file')
@@ -106,12 +108,13 @@ function createControl(policy) {
     return { team: policy.ownerTeamId, patterns, staleDismissal: true }
   }
   function acceptanceText(candidate, run, attempt) { return `I accept ${candidate.head} onto ${candidate.baseRef}@${candidate.base}; run ${run}/${attempt}.` }
-  function validateAcceptance(approvals, candidate, run, attempt) {
+  function validateAcceptance(approvals, candidate, run, attempt, classification) {
     const prefix = acceptanceText(candidate, run, attempt)
     if (!Array.isArray(approvals)) throw new Error('Missing owner acceptance')
-    const matching = approvals.filter(a => a.state === 'approved' && a.user?.type === 'User' && OWNERS[String(a.user.id)] === a.user.login && a.environments?.some(e => e.name === 'software-merge-acceptance') && typeof a.comment === 'string' && a.comment.startsWith(prefix + ' ') && a.comment.slice(prefix.length).trim().length >= 20)
+    const matching = approvals.filter(a => a.state === 'approved' && a.user?.type === 'User' && OWNERS[String(a.user.id)] === a.user.login && a.environments?.some(e => e.name === 'software-merge-acceptance') && typeof a.comment === 'string' && (a.comment.startsWith(prefix + ' ') || a.comment.startsWith(prefix + '\n')) && a.comment.slice(prefix.length).trim().length >= 20)
     if (matching.length !== 1) throw new Error('One current named-owner acceptance with evidence and limitations is required')
-    return { id: matching[0].user.id, login: matching[0].user.login, statement: matching[0].comment }
+    const assessment = policy.ordinaryPaths ? risk.validateAssessment(matching[0].comment, classification) : undefined
+    return { id: matching[0].user.id, login: matching[0].user.login, statement: matching[0].comment, ...(assessment ? { assessment } : {}) }
   }
   function workflowOrigin(run, candidate, runId, attempt) {
     if (String(run.id) !== String(runId) || String(run.run_attempt) !== String(attempt) || run.event !== 'pull_request' || run.head_sha !== candidate.head || run.path !== '.github/workflows/focused-merge.yml') throw new Error('Workflow run does not identify the current candidate and attempt')

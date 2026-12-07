@@ -5,11 +5,14 @@
   "branches": [
     "main"
   ],
-  "ordinaryComponents": {},
   "jobs": {
     "main": [
       "control-tests",
       "secret-scan"
     ]
-  }
+  },
+  "ordinaryPaths": [
+    "profile/**"
+  ],
+  "sensitivePaths": []
 }

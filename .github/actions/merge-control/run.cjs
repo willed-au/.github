@@ -144,7 +144,7 @@ async function main() {
       classification,
       source,
       requiredAcceptance:
-        token + ' Describe the evidence checked and its limitations.',
+        token + '\nRisk: ' + classification.lane + '\nReason: Explain the actual effect and why this risk is appropriate.\nEvidence: Describe the observed behaviour and linked checks.\nLimits: State meaningful untested areas and unresolved issues.\nRollback: Explain how to reverse or disable this change.' + (classification.lane === 'ordinary' ? '\nSensitive effects: none.' : ''),
     }
     fs.writeFileSync(
       'merge-control-plan.json',
@@ -164,7 +164,8 @@ async function main() {
     approvals,
     candidate,
     process.env.GITHUB_RUN_ID,
-    process.env.GITHUB_RUN_ATTEMPT
+    process.env.GITHUB_RUN_ATTEMPT,
+    classification
   )
   const reviewPages = JSON.parse(execFileSync('gh', ['api', '--paginate', '--slurp', `repos/${candidate.repository}/pulls/${candidate.pr}/reviews?per_page=100`], { encoding: 'utf8' }))
   const review = c.validateReview(reviewPages.flat(), candidate, classification)
