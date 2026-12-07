@@ -72,7 +72,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: willed-au/.github
-          ref: 7caf7063209af5610d5d697ab690c983211a3c4d
+          ref: 4752c70a0e613dcec7b0db90ec7e7686162eae99
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -94,7 +94,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: willed-au/.github
-          ref: 7caf7063209af5610d5d697ab690c983211a3c4d
+          ref: 4752c70a0e613dcec7b0db90ec7e7686162eae99
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -106,7 +106,7 @@ jobs:
         run: node .github/actions/merge-control/run.cjs plan
         env:
           GH_TOKEN: ${{ github.token }}
-          CONTROL_SOURCE_SHA: 7caf7063209af5610d5d697ab690c983211a3c4d
+          CONTROL_SOURCE_SHA: 4752c70a0e613dcec7b0db90ec7e7686162eae99
           CANDIDATE_MERGE_SHA: ${{ github.sha }}
           CI_NEEDS: ${{ toJSON(needs) }}
       - name: Preserve merge evidence
@@ -134,7 +134,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: willed-au/.github
-          ref: 7caf7063209af5610d5d697ab690c983211a3c4d
+          ref: 4752c70a0e613dcec7b0db90ec7e7686162eae99
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -146,7 +146,7 @@ jobs:
         run: node .github/actions/merge-control/run.cjs accept
         env:
           GH_TOKEN: ${{ github.token }}
-          CONTROL_SOURCE_SHA: 7caf7063209af5610d5d697ab690c983211a3c4d
+          CONTROL_SOURCE_SHA: 4752c70a0e613dcec7b0db90ec7e7686162eae99
           CANDIDATE_MERGE_SHA: ${{ github.sha }}
           CI_NEEDS: ${{ toJSON(needs) }}
       - name: Preserve merge evidence
