@@ -12,7 +12,9 @@
     ]
   },
   "ordinaryPaths": [
-    "profile/**"
+    "profile/**",
+    "AGENTS.md",
+    "CLAUDE.md"
   ],
   "sensitivePaths": []
 }
